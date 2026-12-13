@@ -22,7 +22,6 @@ class _FakeGenerator:
         return PromptResult(
             prompt="1. ลักษณะตัวแบบและการแต่งกาย\nวัตถุ: แก้วมัทฉะเซรามิกบนโต๊ะไม้โอ๊ค",
             summary_th="แก้วมัทฉะเซรามิกบนโต๊ะไม้โอ๊ค",
-            detail_level=kwargs.get("detail_level", "detailed"),
             style_key=kwargs.get("style_key", "original"),
             custom_instruction=kwargs.get("custom_instruction", ""),
         )

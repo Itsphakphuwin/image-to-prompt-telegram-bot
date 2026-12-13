@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
 
-from bot.models import DETAIL_PRESETS, STYLE_PRESETS, PromptResult
+from bot.models import STYLE_PRESETS, PromptResult
 
 MAX_TELEGRAM_CHARS = 3800
 DIVIDER = "💗━━━━━━━━━━━━━━💗"
@@ -43,7 +43,7 @@ def format_welcome_html() -> str:
         "🩷 <b>วิธีใช้งานง่ายๆ:</b>\n"
         "1. ส่งรูปภาพเข้ามาในแชตนี้ (ส่งเป็นรูปหรือไฟล์ภาพก็ได้)\n"
         "2. อยากปรับอะไรเพิ่ม พิมพ์แคปชันแนบมากับรูปได้เลย เช่น <i>\"เปลี่ยนชุดเป็นสีดำ\"</i> หรือ <i>\"ทำเป็นฉากกลางคืน\"</i>\n"
-        "3. แตะที่กรอบข้อความด้านล่างเพื่อคัดลอก หรือกดปุ่มปรับความละเอียด / เปลี่ยนสไตล์ได้ทันที\n"
+        "3. แตะที่กรอบข้อความด้านล่างเพื่อคัดลอก หรือกดปุ่มเปลี่ยนสไตล์ / สร้างใหม่ได้ทันที\n"
         "4. หลังได้ข้อความแล้ว พิมพ์คำสั่งแก้ไขต่อในแชตได้เลยโดยไม่ต้องส่งรูปซ้ำครับ 💕"
     )
 
@@ -59,7 +59,6 @@ def format_help_html() -> str:
         "<b>คำสั่งลัด:</b>\n"
         "• /start — เริ่มต้นใช้งาน\n"
         "• /style — เลือกสไตล์ภาพเริ่มต้น\n"
-        "• /mode — เลือกระดับความละเอียดเริ่มต้น\n"
         "• /reset — ล้างรูปล่าสุดและรีเซ็ตค่าเริ่มต้น\n"
         "• /help — ดูคู่มือการใช้งาน"
     )
@@ -67,11 +66,10 @@ def format_help_html() -> str:
 
 def format_prompt_messages_html(result: PromptResult) -> list[str]:
     """Format a PromptResult into one or more HTML-safe Telegram messages (<4096 chars)."""
-    detail = DETAIL_PRESETS.get(result.detail_level, DETAIL_PRESETS["detailed"])
     style = STYLE_PRESETS.get(result.style_key, STYLE_PRESETS["original"])
 
     header_lines = [
-        f"💖 <b>คำสั่งสร้างภาพพร้อมใช้งาน</b>  ({detail.emoji} {html.escape(detail.label_th)} · {style.emoji} {html.escape(style.label_th)})",
+        f"💖 <b>คำสั่งสร้างภาพพร้อมใช้งาน</b>  ({style.emoji} {html.escape(style.label_th)})",
         DIVIDER,
         f"🩷 <b>ภาพที่วิเคราะห์:</b> {html.escape(result.summary_th)}",
     ]
@@ -100,17 +98,16 @@ def format_prompt_messages_html(result: PromptResult) -> list[str]:
     return messages
 
 
-def build_result_keyboard(*, detail_level: str = "detailed") -> InlineKeyboardMarkup:
+def build_result_keyboard() -> InlineKeyboardMarkup:
     """Build mobile-first 2-column refinement buttons under a generated Thai prompt."""
-    detail_btn = (
-        InlineKeyboardButton("💖 ละเอียดมาก", callback_data="detail:ultra")
-        if detail_level != "ultra"
-        else InlineKeyboardButton("💗 ละเอียดมาตรฐาน", callback_data="detail:detailed")
+    return InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton("🩷 เปลี่ยนสไตล์", callback_data="menu:style"),
+                InlineKeyboardButton("💕 สร้างใหม่", callback_data="regen:same"),
+            ]
+        ]
     )
-    style_btn = InlineKeyboardButton("🩷 เปลี่ยนสไตล์", callback_data="menu:style")
-    regen_btn = InlineKeyboardButton("💕 สร้างใหม่", callback_data="regen:same")
-
-    return InlineKeyboardMarkup([[detail_btn, style_btn], [regen_btn]])
 
 
 def build_style_keyboard(active_style: str = "original") -> InlineKeyboardMarkup:
@@ -134,20 +131,4 @@ def build_style_keyboard(active_style: str = "original") -> InlineKeyboardMarkup
         rows.append(current_row)
 
     rows.append([InlineKeyboardButton("🤍 กลับ", callback_data="menu:main")])
-    return InlineKeyboardMarkup(rows)
-
-
-def build_detail_keyboard(active_detail: str = "detailed") -> InlineKeyboardMarkup:
-    """Build detail preset picker for /mode command."""
-    rows: list[list[InlineKeyboardButton]] = []
-    for key, preset in DETAIL_PRESETS.items():
-        prefix = "💖 " if key == active_detail else f"{preset.emoji} "
-        rows.append(
-            [
-                InlineKeyboardButton(
-                    f"{prefix}{preset.label_th}",
-                    callback_data=f"set_detail:{key}",
-                )
-            ]
-        )
     return InlineKeyboardMarkup(rows)

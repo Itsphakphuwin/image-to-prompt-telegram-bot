@@ -1,16 +1,8 @@
-"""Domain models, detail presets, and style presets (100% Thai, cute heart theme)."""
+"""Domain models and style presets (100% Thai, cute heart theme)."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-
-
-@dataclass(frozen=True)
-class DetailPreset:
-    key: str
-    label_th: str
-    emoji: str
-    instruction: str
 
 
 @dataclass(frozen=True)
@@ -21,28 +13,11 @@ class StylePreset:
     instruction: str
 
 
-DETAIL_PRESETS: dict[str, DetailPreset] = {
-    "detailed": DetailPreset(
-        key="detailed",
-        label_th="ละเอียดมาตรฐาน",
-        emoji="💗",
-        instruction=(
-            "เขียนคำสั่งสร้างภาพภาษาไทยล้วนแบบละเอียดครบทั้ง 6 หัวข้อ โดยมีหัวข้อย่อยชัดเจนในแต่ละหมวด "
-            "บรรยายรายละเอียดผิวพรรณ พื้นผิววัสดุ เสื้อผ้า ท่าทาง แสงเงา ฉากหลัง มุมกล้อง และสไตล์ภาพอย่างเป็นธรรมชาติ "
-            "(ความยาวประมาณ 250-400 คำภาษาไทย)"
-        ),
-    ),
-    "ultra": DetailPreset(
-        key="ultra",
-        label_th="ละเอียดมาก",
-        emoji="💖",
-        instruction=(
-            "เขียนคำสั่งสร้างภาพภาษาไทยล้วนแบบละเอียดสูงสุดครบทั้ง 6 หัวข้อ แยกหัวข้อย่อยครบทุกมิติ "
-            "เก็บรายละเอียดระดับพื้นผิว รูขุมขน เส้นผม รอยยับผ้า วัสดุ แสงสะท้อน เงาตกกระทบ "
-            "ชั้นความลึกของฉากหลัง ระยะเลนส์ ความชัดตื้น และโทนสีอย่างประณีต (ความยาวประมาณ 400-600 คำภาษาไทย)"
-        ),
-    ),
-}
+DEFAULT_DETAIL_INSTRUCTION = (
+    "เขียนคำสั่งสร้างภาพภาษาไทยล้วนแบบละเอียดครบทั้ง 6 หัวข้อ โดยมีหัวข้อย่อยชัดเจนในแต่ละหมวด "
+    "บรรยายรายละเอียดผิวพรรณ พื้นผิววัสดุ เสื้อผ้า ท่าทาง แสงเงา ฉากหลัง มุมกล้อง และสไตล์ภาพอย่างเป็นธรรมชาติ "
+    "(ความยาวประมาณ 250-400 คำภาษาไทย)"
+)
 
 STYLE_PRESETS: dict[str, StylePreset] = {
     "original": StylePreset(
@@ -106,6 +81,5 @@ class PromptResult:
     prompt: str
     summary_th: str
     model_used: str = ""
-    detail_level: str = "detailed"
     style_key: str = "original"
     custom_instruction: str = ""

@@ -13,6 +13,7 @@ from typing import Any
 from google import genai
 
 from bot.ai.prompts import (
+    PROMPT_PREFIX,
     PROMPT_RESPONSE_SCHEMA,
     SYSTEM_INSTRUCTION,
     build_vision_user_prompt,
@@ -28,6 +29,14 @@ DEFAULT_REQUEST_TIMEOUT_S = 25.0
 
 def _strip_code_fences(raw: str) -> str:
     return _CODE_FENCE_RE.sub("", raw.strip()).strip()
+
+
+def _ensure_prompt_prefix(prompt_text: str) -> str:
+    """Always prepend PROMPT_PREFIX cleanly without duplicating it."""
+    cleaned = prompt_text.strip()
+    if cleaned.startswith(PROMPT_PREFIX):
+        return cleaned
+    return f"{PROMPT_PREFIX}\n\n{cleaned}"
 
 
 def _is_retryable_503(exc: Exception) -> bool:
@@ -66,11 +75,10 @@ def parse_prompt_response(
     raw_text: str,
     *,
     model_used: str = "",
-    detail_level: str = "detailed",
     style_key: str = "original",
     custom_instruction: str = "",
 ) -> PromptResult:
-    """Parse Gemini JSON output defensively with graceful plain-text fallback."""
+    """Parse Gemini JSON output defensively and guarantee PROMPT_PREFIX at the top."""
     cleaned = _strip_code_fences(raw_text)
     if not cleaned:
         raise ValueError("AI returned an empty response.")
@@ -93,10 +101,9 @@ def parse_prompt_response(
 
     if data is None:
         return PromptResult(
-            prompt=cleaned,
+            prompt=_ensure_prompt_prefix(cleaned),
             summary_th="วิเคราะห์ภาพเรียบร้อยแล้ว",
             model_used=model_used,
-            detail_level=detail_level,
             style_key=style_key,
             custom_instruction=custom_instruction,
         )
@@ -108,10 +115,9 @@ def parse_prompt_response(
     summary_th = str(data.get("summary_th") or "วิเคราะห์ภาพเรียบร้อยแล้ว").strip()
 
     return PromptResult(
-        prompt=prompt_text,
+        prompt=_ensure_prompt_prefix(prompt_text),
         summary_th=summary_th,
         model_used=model_used,
-        detail_level=detail_level,
         style_key=style_key,
         custom_instruction=custom_instruction,
     )
@@ -188,7 +194,6 @@ class GeminiVisionPromptGenerator:
         image_bytes: bytes,
         *,
         mime_type: str = "image/jpeg",
-        detail_level: str = "detailed",
         style_key: str = "original",
         custom_instruction: str = "",
     ) -> PromptResult:
@@ -198,7 +203,6 @@ class GeminiVisionPromptGenerator:
 
         image_b64 = base64.b64encode(image_bytes).decode("utf-8")
         user_prompt = build_vision_user_prompt(
-            detail_level=detail_level,
             style_key=style_key,
             custom_instruction=custom_instruction,
         )
@@ -216,7 +220,6 @@ class GeminiVisionPromptGenerator:
                 return parse_prompt_response(
                     raw_text,
                     model_used=model_name,
-                    detail_level=detail_level,
                     style_key=style_key,
                     custom_instruction=custom_instruction,
                 )
@@ -235,7 +238,6 @@ class GeminiVisionPromptGenerator:
                         return parse_prompt_response(
                             raw_text,
                             model_used=model_name,
-                            detail_level=detail_level,
                             style_key=style_key,
                             custom_instruction=custom_instruction,
                         )

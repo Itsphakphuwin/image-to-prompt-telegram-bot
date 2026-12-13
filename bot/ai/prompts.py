@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from bot.models import DETAIL_PRESETS, STYLE_PRESETS
+from bot.models import DEFAULT_DETAIL_INSTRUCTION, STYLE_PRESETS
+
+PROMPT_PREFIX = (
+    "สร้างภาพทำให้คนในรูปนี้โดยไม่มีการเปลี่ยนเเปลงใบหน้าใดๆ100% \n"
+    "ให้ดูมีความเป็นมนุษย์ สมจริง"
+)
 
 SYSTEM_INSTRUCTION = """คุณคือผู้เชี่ยวชาญด้านการวิเคราะห์ภาพและเขียนคำสั่งสร้างภาพภาษาไทยระดับมืออาชีพ สำหรับนำข้อความไปสร้างภาพต่อได้ทันที
 
@@ -61,17 +66,15 @@ PROMPT_RESPONSE_SCHEMA: dict = {
 
 
 def build_vision_user_prompt(
-    detail_level: str = "detailed",
     style_key: str = "original",
     custom_instruction: str = "",
 ) -> str:
     """Build the Thai user instruction passed alongside the image to Gemini Vision."""
-    detail = DETAIL_PRESETS.get(detail_level, DETAIL_PRESETS["detailed"])
     style = STYLE_PRESETS.get(style_key, STYLE_PRESETS["original"])
 
     parts = [
         "วิเคราะห์ภาพที่แนบมานี้อย่างละเอียด แล้วเขียนคำสั่งสร้างภาพภาษาไทยล้วน 100% (ห้ามมีคำหรือตัวอักษรภาษาอังกฤษปนในข้อความเลย) แบ่งเป็น 6 หัวข้อพร้อมหัวข้อย่อยชัดเจนตามรูปแบบที่กำหนด",
-        f"- ระดับความละเอียด ({detail.label_th}): {detail.instruction}",
+        f"- รูปแบบความละเอียด: {DEFAULT_DETAIL_INSTRUCTION}",
         f"- สไตล์ภาพ ({style.label_th}): {style.instruction}",
         "- ทุกฟิลด์ต้องเป็นภาษาไทยล้วนทั้งหมด",
     ]

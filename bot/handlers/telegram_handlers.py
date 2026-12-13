@@ -20,14 +20,13 @@ from telegram.ext import (
 from bot.ai.gemini_vision import GeminiVisionPromptGenerator
 from bot.config import Settings
 from bot.formatters.telegram_format import (
-    build_detail_keyboard,
     build_result_keyboard,
     build_style_keyboard,
     format_help_html,
     format_prompt_messages_html,
     format_welcome_html,
 )
-from bot.models import DETAIL_PRESETS, STYLE_PRESETS
+from bot.models import STYLE_PRESETS
 from bot.state import SessionStore
 
 logger = logging.getLogger(__name__)
@@ -35,7 +34,6 @@ logger = logging.getLogger(__name__)
 BOT_COMMANDS: list[BotCommand] = [
     BotCommand("start", "เริ่มต้นใช้งานบอทสร้างคำสั่งภาพ"),
     BotCommand("style", "เลือกสไตล์ภาพ (ต้นฉบับ / ภาพยนตร์ / อนิเมะ / 3 มิติ)"),
-    BotCommand("mode", "เลือกระดับความละเอียดของคำสั่งภาพ"),
     BotCommand("reset", "ล้างรูปล่าสุดและรีเซ็ตค่าเริ่มต้น"),
     BotCommand("help", "ดูคู่มือการใช้งาน"),
 ]
@@ -81,16 +79,6 @@ class BotHandlers:
             "<i>(หากมีรูปล่าสุดอยู่ บอทจะสร้างคำสั่งภาพใหม่ในสไตล์นั้นให้ทันทีครับ)</i>",
             parse_mode=ParseMode.HTML,
             reply_markup=build_style_keyboard(session.style_key),
-        )
-
-    async def cmd_mode(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-        if not update.message or not update.effective_user:
-            return
-        session = self.sessions.get(update.effective_user.id)
-        await update.message.reply_text(
-            "💗 <b>เลือกระดับความละเอียดของคำสั่งภาพ:</b>",
-            parse_mode=ParseMode.HTML,
-            reply_markup=build_detail_keyboard(session.detail_level),
         )
 
     async def cmd_reset(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -174,7 +162,6 @@ class BotHandlers:
             status_message=status_msg,
             user_id=user.id,
             context=context,
-            session_detail=session.detail_level,
             session_style=session.style_key,
             custom_instruction=session.custom_instruction,
         )
@@ -208,7 +195,6 @@ class BotHandlers:
             status_message=status_msg,
             user_id=user.id,
             context=context,
-            session_detail=session.detail_level,
             session_style=session.style_key,
             custom_instruction=session.custom_instruction,
         )
@@ -232,29 +218,11 @@ class BotHandlers:
 
         if data == "menu:main":
             await query.answer()
-            await query.edit_message_reply_markup(
-                reply_markup=build_result_keyboard(detail_level=session.detail_level)
-            )
-            return
-
-        if data.startswith("set_detail:"):
-            level = data.split(":", 1)[1]
-            if level in DETAIL_PRESETS:
-                session.detail_level = level
-                preset = DETAIL_PRESETS[level]
-                await query.answer(f"ตั้งค่าความละเอียด: {preset.label_th}")
-                await query.edit_message_reply_markup(
-                    reply_markup=build_detail_keyboard(session.detail_level)
-                )
-            else:
-                await query.answer("ไม่พบโหมดนี้")
+            await query.edit_message_reply_markup(reply_markup=build_result_keyboard())
             return
 
         action, _, value = data.partition(":")
-        if action == "detail" and value in DETAIL_PRESETS:
-            session.detail_level = value
-            toast = f"กำลังปรับเป็นโหมด {DETAIL_PRESETS[value].label_th}..."
-        elif action == "style" and value in STYLE_PRESETS:
+        if action == "style" and value in STYLE_PRESETS:
             session.style_key = value
             toast = f"กำลังปรับสไตล์เป็น {STYLE_PRESETS[value].label_th}..."
         elif action == "regen":
@@ -281,7 +249,6 @@ class BotHandlers:
             status_message=status_msg,
             user_id=user.id,
             context=context,
-            session_detail=session.detail_level,
             session_style=session.style_key,
             custom_instruction=session.custom_instruction,
         )
@@ -293,7 +260,6 @@ class BotHandlers:
         status_message: Any,
         user_id: int,
         context: ContextTypes.DEFAULT_TYPE,
-        session_detail: str,
         session_style: str,
         custom_instruction: str,
     ) -> None:
@@ -306,7 +272,6 @@ class BotHandlers:
             result = await self.generator.generate_prompt(
                 session.image_bytes,
                 mime_type=session.mime_type,
-                detail_level=session_detail,
                 style_key=session_style,
                 custom_instruction=custom_instruction,
             )
@@ -329,7 +294,7 @@ class BotHandlers:
             return
 
         messages = format_prompt_messages_html(result)
-        keyboard = build_result_keyboard(detail_level=result.detail_level)
+        keyboard = build_result_keyboard()
 
         if len(messages) == 1:
             await status_message.edit_text(
@@ -355,7 +320,6 @@ def register_handlers(app: Application, handlers: BotHandlers) -> None:
     app.add_handler(CommandHandler("start", handlers.cmd_start))
     app.add_handler(CommandHandler("help", handlers.cmd_help))
     app.add_handler(CommandHandler("style", handlers.cmd_style))
-    app.add_handler(CommandHandler("mode", handlers.cmd_mode))
     app.add_handler(CommandHandler("reset", handlers.cmd_reset))
 
     app.add_handler(MessageHandler(filters.PHOTO | filters.Document.IMAGE, handlers.handle_image))
