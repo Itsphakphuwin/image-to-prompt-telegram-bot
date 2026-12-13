@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Any
 
@@ -146,8 +147,10 @@ class BotHandlers:
         status_msg = await message.reply_text("🪄 กำลังวิเคราะห์รายละเอียดภาพและเขียน Prompt...")
 
         try:
-            tg_file = await file_obj.get_file()
-            image_bytes = bytes(await tg_file.download_as_bytearray())
+            tg_file = await asyncio.wait_for(file_obj.get_file(), timeout=15.0)
+            image_bytes = bytes(
+                await asyncio.wait_for(tg_file.download_as_bytearray(), timeout=20.0)
+            )
         except Exception as exc:
             logger.exception("Failed to download image from Telegram: %s", exc)
             await status_msg.edit_text("🥺 ดาวน์โหลดรูปไม่สำเร็จ รบกวนลองส่งใหม่อีกครั้งนะครับ")
@@ -322,9 +325,18 @@ class BotHandlers:
             session.last_result = result
         except Exception as exc:
             logger.exception("Gemini Vision prompt generation failed: %s", exc)
+            err_low = str(exc).lower()
+            if isinstance(exc, (TimeoutError, asyncio.TimeoutError)) or "timeout" in err_low:
+                reason = "AI ใช้เวลาตอบนานเกินกำหนด (Timeout)"
+            elif "401" in err_low or "403" in err_low or "api key" in err_low or "permission" in err_low:
+                reason = "ตรวจสอบ GEMINI_API_KEY หรือสิทธิ์การใช้งานโมเดล"
+            elif "429" in err_low or "quota" in err_low or "resource_exhausted" in err_low:
+                reason = "เกินโควต้า/Rate Limit ของ Gemini API ชั่วคราว"
+            else:
+                reason = f"{type(exc).__name__}"
             await status_message.edit_text(
-                "🥺 ขอโทษครับ ระบบ AI วิเคราะห์ภาพไม่สำเร็จชั่วคราว (อาจติด Rate Limit หรือเครือข่ายขัดข้อง) "
-                "ลองกดส่งรูปหรือกดปุ่มใหม่อีกครั้งในอีกสักครู่นะครับ"
+                f"🥺 ขอโทษครับ ระบบ AI วิเคราะห์ภาพไม่สำเร็จ ({reason})\n"
+                "ลองส่งรูปหรือกดปุ่มใหม่อีกครั้งในอีกสักครู่นะครับ"
             )
             return
 

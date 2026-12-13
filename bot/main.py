@@ -30,7 +30,7 @@ def build_application(settings: Settings, *, use_updater: bool) -> Application:
     if not settings.gemini_api_key:
         raise RuntimeError("Missing GEMINI_API_KEY environment variable.")
 
-    builder = Application.builder().token(settings.telegram_bot_token)
+    builder = Application.builder().token(settings.telegram_bot_token).concurrent_updates(True)
     if not use_updater:
         builder = builder.updater(None)
     ptb_app = builder.build()

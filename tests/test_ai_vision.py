@@ -96,4 +96,32 @@ async def test_generator_falls_back_on_429() -> None:
     assert fake_client.interactions.calls[0]["model"] == "gemini-4-hydrogen"
     assert fake_client.interactions.calls[1]["model"] == "gemini-3.5-flash-lite"
     assert fake_client.interactions.calls[0]["store"] is False
+    assert fake_client.interactions.calls[0]["generation_config"] == {"thinking_level": "low"}
+    assert fake_client.interactions.calls[0]["timeout"] == 25.0
     assert fake_client.interactions.calls[0]["response_format"]["mime_type"] == "application/json"
+
+
+@pytest.mark.asyncio
+async def test_generator_falls_back_on_timeout() -> None:
+    good_json = json.dumps(
+        {
+            "prompt": "Fast fallback prompt.",
+            "summary_th": "ภาพตัวอย่าง",
+            "aspect_ratio": "1:1",
+            "style_tags": ["Studio"],
+            "lighting_note": "แสงนุ่ม",
+            "camera_note": "50mm",
+        }
+    )
+    fake_client = _FakeGenAIClient([TimeoutError("request timed out"), good_json])
+    gen = GeminiVisionPromptGenerator(
+        api_key="test-key",
+        model_chain=("gemini-4-hydrogen", "gemini-3.5-flash-lite"),
+        client=fake_client,
+        request_timeout_s=15.0,
+    )
+    result = await gen.generate_prompt(b"\xff\xd8\xff\xe0fakejpeg")
+    assert result.model_used == "gemini-3.5-flash-lite"
+    assert result.prompt == "Fast fallback prompt."
+    assert fake_client.interactions.calls[0]["timeout"] == 15.0
+
