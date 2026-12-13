@@ -18,7 +18,6 @@ class UserSession:
     mime_type: str = "image/jpeg"
     detail_level: str = "detailed"  # detailed | concise | ultra
     style_key: str = "original"
-    language: str = "en"  # en | th
     custom_instruction: str = ""
     last_result: PromptResult | None = None
     updated_at: float = field(default_factory=time.time)

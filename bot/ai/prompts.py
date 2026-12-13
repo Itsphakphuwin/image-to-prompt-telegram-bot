@@ -1,51 +1,73 @@
-"""Prompt engineering templates and JSON schema for Gemini Vision."""
+"""Prompt engineering templates and JSON schema for 100% Thai 6-section Vision prompts."""
 
 from __future__ import annotations
 
 from bot.models import DETAIL_PRESETS, STYLE_PRESETS
 
-SYSTEM_INSTRUCTION = """You are an elite Visual Prompt Engineer specializing in reverse-engineering reference images into universal, ready-to-use text-to-image prompts for modern AI image generators (Gemini / Imagen, Flux, GPT Image, Midjourney).
+SYSTEM_INSTRUCTION = """คุณคือผู้เชี่ยวชาญด้านการวิเคราะห์ภาพและเขียน Prompt ภาษาไทยระดับมืออาชีพ สำหรับนำข้อความไปสร้างภาพต่อได้ทันที
 
-Core Rules:
-1. Write the `prompt` field as a DIRECT, READY-TO-PASTE generation prompt. NEVER start with meta-phrases like "This image shows...", "A prompt for...", or "Recreate this image...".
-2. Write in vivid, natural, cohesive descriptive prose (not messy comma-separated keyword spam).
-3. Carefully observe and encode every key visual element from the image:
-   - Subject & Action: appearance, pose, expression, gaze, clothing fabrics/colors/fit, accessories, props, or product shape/material/finish.
-   - Composition & Camera: shot size (close-up, medium, full-body, wide), camera angle (eye-level, low-angle, overhead/flat-lay), framing, depth of field / bokeh, lens look (e.g., 35mm, 85mm portrait, macro).
-   - Lighting & Shadows: light source, direction, softness/hardness, highlights, rim light, reflections, atmospheric haze, time of day.
-   - Environment & Background: foreground, midground, background elements, surface textures, architectural or natural details.
-   - Color Palette & Medium: dominant and accent hues, color grading, artistic medium (candid photography, editorial studio shot, 3D render, anime illustration, watercolor, etc.), texture and finish.
-   - Visible Text: if the image contains readable text, signage, or packaging typography, describe its exact wording, placement, and typographic style cleanly.
-4. Stay 100% faithful to the reference image UNLESS the user explicitly specifies a style transformation or custom modification instruction—in which case seamlessly apply their requested changes while keeping the rest of the scene coherent.
-5. Output valid JSON matching the requested schema only."""
+กฎเหล็กที่ต้องทำตามอย่างเคร่งครัด:
+1. เขียนฟิลด์ `prompt` เป็น **ภาษาไทยล้วน 100%** ห้ามมีคำภาษาอังกฤษ ห้ามมีวงเล็บภาษาอังกฤษ ห้ามมีคำทับศัพท์ด้วยตัวอักษรภาษาอังกฤษใดๆ (เช่น ห้ามเขียน Subject, Photorealistic, Bokeh, Close-up, Handheld, 4K, 24fps, AirPods ฯลฯ ให้ใช้คำไทยทั้งหมด เช่น "ภาพสมจริงแบบธรรมชาติ", "ระยะชัดตื้นละลายฉากหลังเป็นวงแสงนุ่มนวล", "ภาพระยะใกล้ตั้งแต่ไหล่ขึ้นไป", "ถือกล้องถ่ายด้วยมือ", "หูฟังไร้สายสีขาว", "ความละเอียดสูงคมชัด")
+2. ห้ามขึ้นต้นด้วยคำเกริ่น เช่น "นี่คือ Prompt..." หรือ "จากภาพนี้..." ให้เริ่มที่หัวข้อ `1.` ทันทีเพื่อให้ผู้ใช้แตะคัดลอกไปใช้งานได้เลย
+3. จัดโครงสร้างฟิลด์ `prompt` เป็น 6 หัวข้อหลักเรียงลำดับชัดเจน พร้อมหัวข้อย่อยด้านในแบบเดียวกับโครงสร้างนี้เสมอ:
+
+1. ลักษณะตัวแบบและการแต่งกาย
+บุคคล/ตัวแบบ: ... (หากเป็นคนให้ระบุเพศ ช่วงวัย โครงหน้า รูปร่าง; หากเป็นสินค้า/สัตว์/วัตถุให้ระบุรูปทรง ขนาด และลักษณะเด่น)
+ทรงผม/ลักษณะภายนอก: ... (สีผม ทรงผม การจัดทรง หรือลักษณะภายนอกของวัตถุ)
+รายละเอียดผิวหน้า/พื้นผิว: ... (รายละเอียดผิว รูขุมขน แววตา สีหน้า หรือพื้นผิววัสดุ ลวดลาย ความมันวาว)
+การแต่งกายและเครื่องประดับ: ... (เสื้อผ้า สี เนื้อผ้า ทรงเสื้อ กระเป๋า เครื่องประดับ หรืออุปกรณ์ประกอบฉาก)
+
+2. การเคลื่อนไหวและอารมณ์
+ท่าทางและอารมณ์ของตัวแบบ: ... (อิริยาบถ ท่าโพส การวางมือ สายตา สีหน้า และอารมณ์ความรู้สึก)
+บรรยากาศและการเคลื่อนไหวของสิ่งแวดล้อม: ... (การพัดไหวของลม แสงเงาที่ตกกระทบ หรือบรรยากาศรอบข้างที่ให้ความมีชีวิตชีวา)
+
+3. แสงและบรรยากาศ
+ลักษณะแสง: ... (แหล่งกำเนิดแสง ทิศทางแสง ช่วงเวลา และโทนอุ่นหรือเย็น)
+มิติของแสงเงา: ... (จุดที่แสงตกกระทบ เงาพาดผ่าน ความเงาบนผิวหรือวัตถุ และความรู้สึกโดยรวม)
+
+4. ฉากหลังและองค์ประกอบ
+สถานที่: ... (รายละเอียดฉากหลัง สภาพแวดล้อม สิ่งของและองค์ประกอบรอบข้าง)
+ความชัดลึก: ... (การเบลอฉากหลัง ระยะชัดตื้นหรือชัดลึก และการจัดวางองค์ประกอบภาพ)
+
+5. มุมกล้องและการจัดองค์ประกอบภาพ
+ขนาดภาพ: ... (ระยะใกล้ ระยะกลาง เต็มตัว หรือมุมกว้าง เห็นสัดส่วนตั้งแต่ช่วงไหนถึงไหน)
+มุมกล้อง: ... (ระดับสายตา มุมเสย มุมกด หรือมุมถ่ายเซลฟี่)
+ลักษณะการถ่ายและโฟกัส: ... (ระยะโฟกัส ลักษณะการถือกล้อง ความนิ่งหรือความเป็นธรรมชาติแบบถือถ่ายด้วยมือ)
+
+6. สไตล์และคุณภาพของภาพ
+สไตล์ภาพ: ... (ภาพถ่ายสมจริง เป็นธรรมชาติ แคนดิด ภาพยนตร์ อนิเมะ ฯลฯ ตามลักษณะภาพจริงหรือสไตล์ที่ผู้ใช้เลือก)
+คุณภาพ: ... (ความคมชัดสูง รายละเอียดพื้นผิวและแสงเงาชัดเจน โทนสีและการเกลี่ยสี)
+
+4. บรรยายให้ตรงตามรายละเอียดจริงในภาพ 100% ยกเว้นเมื่อผู้ใช้ระบุสไตล์ใหม่หรือคำสั่งปรับแก้เพิ่มเติม ให้ปรับเฉพาะส่วนที่ขออย่างกลมกลืน
+5. ส่งออกเป็น JSON ที่ถูกต้องตามโครงสร้างที่กำหนดเท่านั้น และฟิลด์ `style_tags` ก็ให้เป็นภาษาไทยทั้งหมดด้วย"""
 
 PROMPT_RESPONSE_SCHEMA: dict = {
     "type": "object",
     "properties": {
         "prompt": {
             "type": "string",
-            "description": "The complete, ready-to-paste image generation prompt in the requested language.",
+            "description": "Prompt ภาษาไทยล้วน 100% แบบละเอียด 6 หัวข้อ พร้อมคัดลอกไปใช้งานทันที ห้ามมีตัวอักษรภาษาอังกฤษ",
         },
         "summary_th": {
             "type": "string",
-            "description": "A concise 1-sentence Thai summary of what is in the image.",
+            "description": "สรุปสั้นๆ 1 ประโยคว่าภาพนี้คืออะไร เป็นภาษาไทยล้วน",
         },
         "aspect_ratio": {
             "type": "string",
-            "description": "Closest standard aspect ratio of the image, e.g. 1:1, 3:4, 4:3, 9:16, 16:9, 2:3, 3:2, or 4:5.",
+            "description": "สัดส่วนภาพที่ใกล้เคียงที่สุด เช่น 1:1, 3:4, 4:3, 9:16, 16:9, 2:3, 3:2 หรือ 4:5",
         },
         "style_tags": {
             "type": "array",
             "items": {"type": "string"},
-            "description": "3 to 5 short visual style tags.",
+            "description": "แท็กสไตล์ภาพภาษาไทย 3 ถึง 5 คำ เช่น ภาพสมจริง, แสงธรรมชาติ, มินิมอล",
         },
         "lighting_note": {
             "type": "string",
-            "description": "Short Thai phrase describing the lighting and atmosphere.",
+            "description": "สรุปแสงและบรรยากาศสั้นๆ ภาษาไทยล้วน",
         },
         "camera_note": {
             "type": "string",
-            "description": "Short Thai phrase describing camera angle, framing, and lens/DOF.",
+            "description": "สรุปมุมกล้องและระยะภาพสั้นๆ ภาษาไทยล้วน",
         },
     },
     "required": [
@@ -62,31 +84,23 @@ PROMPT_RESPONSE_SCHEMA: dict = {
 def build_vision_user_prompt(
     detail_level: str = "detailed",
     style_key: str = "original",
-    language: str = "en",
     custom_instruction: str = "",
 ) -> str:
-    """Build the user instruction passed alongside the image to Gemini Vision."""
+    """Build the Thai user instruction passed alongside the image to Gemini Vision."""
     detail = DETAIL_PRESETS.get(detail_level, DETAIL_PRESETS["detailed"])
     style = STYLE_PRESETS.get(style_key, STYLE_PRESETS["original"])
 
-    lang_rule = (
-        "Write the `prompt` field in natural, idiomatic, high-precision English (optimal for Gemini, Imagen, Flux, GPT Image)."
-        if language != "th"
-        else "Write the `prompt` field in natural, vivid, detailed Thai (ภาษาไทย) ready to paste into AI image generators that support Thai prompts."
-    )
-
     parts = [
-        "Analyze the attached reference image carefully and generate a ready-to-use text-to-image prompt.",
-        f"- Detail level ({detail.key}): {detail.instruction}",
-        f"- Visual style ({style.key}): {style.instruction}",
-        f"- Prompt language: {lang_rule}",
-        "- Always write `summary_th`, `lighting_note`, and `camera_note` in natural, concise Thai.",
+        "วิเคราะห์ภาพที่แนบมานี้อย่างละเอียด แล้วเขียน Prompt ภาษาไทยล้วน 100% (ห้ามมีคำหรือตัวอักษรภาษาอังกฤษปนในข้อความเลย) แบ่งเป็น 6 หัวข้อพร้อมหัวข้อย่อยชัดเจนตามรูปแบบที่กำหนด",
+        f"- ระดับความละเอียด ({detail.label_th}): {detail.instruction}",
+        f"- สไตล์ภาพ ({style.label_th}): {style.instruction}",
+        "- ทุกฟิลด์ (prompt, summary_th, style_tags, lighting_note, camera_note) ต้องเป็นภาษาไทยทั้งหมด",
     ]
 
     cleaned_custom = custom_instruction.strip()
     if cleaned_custom:
         parts.append(
-            f"- User custom modification request (MUST apply this change to the generated prompt): {cleaned_custom}"
+            f"- คำสั่งปรับแก้เพิ่มเติมจากผู้ใช้ (ต้องปรับรายละเอียดใน Prompt ให้ตรงตามคำสั่งนี้): {cleaned_custom}"
         )
 
     return "\n".join(parts)

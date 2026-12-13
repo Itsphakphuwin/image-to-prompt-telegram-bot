@@ -1,4 +1,4 @@
-"""Tests for Gemini Vision prompt generation, JSON parsing, and model fallback."""
+"""Tests for Gemini Vision 100% Thai 6-section prompt generation and fallback."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from bot.ai.gemini_vision import GeminiVisionPromptGenerator, parse_prompt_response
-from bot.ai.prompts import build_vision_user_prompt
+from bot.ai.prompts import SYSTEM_INSTRUCTION, build_vision_user_prompt
 
 
 class _FakeInteractions:
@@ -29,39 +29,41 @@ class _FakeGenAIClient:
         self.interactions = _FakeInteractions(responses)
 
 
-def test_build_vision_user_prompt_includes_options() -> None:
+def test_build_vision_user_prompt_enforces_pure_thai_6_sections() -> None:
     prompt = build_vision_user_prompt(
         detail_level="ultra",
         style_key="cinematic",
-        language="th",
         custom_instruction="เปลี่ยนชุดเป็นสีแดง",
     )
-    assert "ultra" in prompt
-    assert "cinematic" in prompt
-    assert "Thai" in prompt
+    assert "ภาษาไทยล้วน" in prompt
+    assert "6 หัวข้อ" in prompt
+    assert "ละเอียดมาก" in prompt
+    assert "ภาพยนตร์ซีนีมาติก" in prompt
     assert "เปลี่ยนชุดเป็นสีแดง" in prompt
+    assert "1. ลักษณะตัวแบบและการแต่งกาย" in SYSTEM_INSTRUCTION
+    assert "6. สไตล์และคุณภาพของภาพ" in SYSTEM_INSTRUCTION
 
 
 def test_parse_prompt_response_strips_code_fences() -> None:
     payload = {
-        "prompt": "A serene minimalist Japanese cafe interior at golden hour...",
+        "prompt": "1. ลักษณะตัวแบบและการแต่งกาย\nบุคคล: ชายหนุ่มชาวเอเชีย...",
         "summary_th": "คาเฟ่สไตล์ญี่ปุ่นมินิมอลยามเย็น",
         "aspect_ratio": "3:4",
-        "style_tags": ["Minimalist", "Golden Hour", "Editorial"],
+        "style_tags": ["ภาพสมจริง", "แสงยามเย็น", "มินิมอล"],
         "lighting_note": "แสงแดดยามเย็นส่องผ่านหน้าต่าง",
-        "camera_note": "มุมระดับสายตา 35mm ชัดลึกปานกลาง",
+        "camera_note": "มุมระดับสายตา ระยะกลาง",
     }
     raw = f"```json\n{json.dumps(payload, ensure_ascii=False)}\n```"
     result = parse_prompt_response(raw, model_used="gemini-4-hydrogen")
     assert result.prompt == payload["prompt"]
     assert result.aspect_ratio == "3:4"
-    assert result.style_tags == ["Minimalist", "Golden Hour", "Editorial"]
+    assert result.style_tags == ["ภาพสมจริง", "แสงยามเย็น", "มินิมอล"]
     assert result.model_used == "gemini-4-hydrogen"
 
 
 def test_parse_prompt_response_plain_text_fallback() -> None:
-    result = parse_prompt_response("A hyper-detailed cyberpunk alley in rain.")
-    assert result.prompt == "A hyper-detailed cyberpunk alley in rain."
+    result = parse_prompt_response("1. ลักษณะตัวแบบและการแต่งกาย\nตัวแบบ: แมวส้มขนฟู")
+    assert "แมวส้มขนฟู" in result.prompt
     assert result.aspect_ratio == "1:1"
 
 
@@ -69,13 +71,14 @@ def test_parse_prompt_response_plain_text_fallback() -> None:
 async def test_generator_falls_back_on_429() -> None:
     good_json = json.dumps(
         {
-            "prompt": "Detailed editorial portrait in soft window light.",
+            "prompt": "1. ลักษณะตัวแบบและการแต่งกาย\nบุคคล: ชายหนุ่มในชุดลำลอง",
             "summary_th": "ภาพพอร์ตเทรตแสงธรรมชาติ",
             "aspect_ratio": "4:5",
-            "style_tags": ["Portrait", "Natural Light"],
+            "style_tags": ["ภาพสมจริง", "แสงธรรมชาติ"],
             "lighting_note": "แสงหน้าต่างนุ่มนวล",
-            "camera_note": "85mm f/1.8 ละลายหลัง",
-        }
+            "camera_note": "ระยะใกล้ละลายฉากหลัง",
+        },
+        ensure_ascii=False,
     )
     fake_client = _FakeGenAIClient(
         [
@@ -105,13 +108,14 @@ async def test_generator_falls_back_on_429() -> None:
 async def test_generator_falls_back_on_timeout() -> None:
     good_json = json.dumps(
         {
-            "prompt": "Fast fallback prompt.",
+            "prompt": "1. ลักษณะตัวแบบและการแต่งกาย\nวัตถุ: แก้วกาแฟเซรามิก",
             "summary_th": "ภาพตัวอย่าง",
             "aspect_ratio": "1:1",
-            "style_tags": ["Studio"],
+            "style_tags": ["สตูดิโอ"],
             "lighting_note": "แสงนุ่ม",
-            "camera_note": "50mm",
-        }
+            "camera_note": "ระดับสายตา",
+        },
+        ensure_ascii=False,
     )
     fake_client = _FakeGenAIClient([TimeoutError("request timed out"), good_json])
     gen = GeminiVisionPromptGenerator(
@@ -122,6 +126,5 @@ async def test_generator_falls_back_on_timeout() -> None:
     )
     result = await gen.generate_prompt(b"\xff\xd8\xff\xe0fakejpeg")
     assert result.model_used == "gemini-3.5-flash-lite"
-    assert result.prompt == "Fast fallback prompt."
+    assert "แก้วกาแฟเซรามิก" in result.prompt
     assert fake_client.interactions.calls[0]["timeout"] == 15.0
-

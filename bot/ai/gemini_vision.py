@@ -69,7 +69,6 @@ def parse_prompt_response(
     model_used: str = "",
     detail_level: str = "detailed",
     style_key: str = "original",
-    language: str = "en",
     custom_instruction: str = "",
 ) -> PromptResult:
     """Parse Gemini JSON output defensively with graceful plain-text fallback."""
@@ -97,7 +96,7 @@ def parse_prompt_response(
     if data is None:
         return PromptResult(
             prompt=cleaned,
-            summary_th="วิเคราะห์ภาพและสร้าง Prompt เรียบร้อยแล้ว",
+            summary_th="วิเคราะห์ภาพและสร้าง Prompt ภาษาไทยเรียบร้อยแล้ว",
             aspect_ratio="1:1",
             style_tags=[],
             lighting_note="",
@@ -105,7 +104,6 @@ def parse_prompt_response(
             model_used=model_used,
             detail_level=detail_level,
             style_key=style_key,
-            language=language,
             custom_instruction=custom_instruction,
         )
 
@@ -113,7 +111,9 @@ def parse_prompt_response(
     if not prompt_text:
         raise ValueError("AI JSON response did not contain a 'prompt' field.")
 
-    summary_th = str(data.get("summary_th") or "วิเคราะห์ภาพและสร้าง Prompt เรียบร้อยแล้ว").strip()
+    summary_th = str(
+        data.get("summary_th") or "วิเคราะห์ภาพและสร้าง Prompt ภาษาไทยเรียบร้อยแล้ว"
+    ).strip()
     raw_ratio = str(data.get("aspect_ratio") or "1:1").strip()
     aspect_ratio = raw_ratio if raw_ratio in _VALID_RATIOS else "1:1"
 
@@ -133,7 +133,6 @@ def parse_prompt_response(
         model_used=model_used,
         detail_level=detail_level,
         style_key=style_key,
-        language=language,
         custom_instruction=custom_instruction,
     )
 
@@ -211,10 +210,9 @@ class GeminiVisionPromptGenerator:
         mime_type: str = "image/jpeg",
         detail_level: str = "detailed",
         style_key: str = "original",
-        language: str = "en",
         custom_instruction: str = "",
     ) -> PromptResult:
-        """Analyze an image and return a structured PromptResult."""
+        """Analyze an image and return a structured 100% Thai PromptResult."""
         if not image_bytes:
             raise ValueError("Image data is empty.")
 
@@ -222,7 +220,6 @@ class GeminiVisionPromptGenerator:
         user_prompt = build_vision_user_prompt(
             detail_level=detail_level,
             style_key=style_key,
-            language=language,
             custom_instruction=custom_instruction,
         )
         effective_mime = mime_type or "image/jpeg"
@@ -241,7 +238,6 @@ class GeminiVisionPromptGenerator:
                     model_used=model_name,
                     detail_level=detail_level,
                     style_key=style_key,
-                    language=language,
                     custom_instruction=custom_instruction,
                 )
             except Exception as exc:
@@ -261,7 +257,6 @@ class GeminiVisionPromptGenerator:
                             model_used=model_name,
                             detail_level=detail_level,
                             style_key=style_key,
-                            language=language,
                             custom_instruction=custom_instruction,
                         )
                     except Exception as retry_exc:

@@ -1,4 +1,4 @@
-"""Domain models, detail presets, languages, and style presets."""
+"""Domain models, detail presets, and style presets (100% Thai output)."""
 
 from __future__ import annotations
 
@@ -27,9 +27,9 @@ DETAIL_PRESETS: dict[str, DetailPreset] = {
         label_th="ละเอียดมาตรฐาน",
         emoji="🪄",
         instruction=(
-            "Write a rich, cohesive, well-structured single-paragraph prompt (around 120-200 words) "
-            "capturing subject, pose/expression, wardrobe/materials, composition/camera angle, "
-            "lighting/shadows, environment/background, color palette, mood, and rendering medium."
+            "เขียน Prompt ภาษาไทยล้วนแบบละเอียดครบทั้ง 6 หัวข้อ โดยมีหัวข้อย่อยชัดเจนในแต่ละหมวด "
+            "บรรยายรายละเอียดผิวพรรณ พื้นผิววัสดุ เสื้อผ้า ท่าทาง แสงเงา ฉากหลัง มุมกล้อง และสไตล์ภาพอย่างเป็นธรรมชาติ "
+            "(ความยาวประมาณ 250-400 คำภาษาไทย)"
         ),
     ),
     "concise": DetailPreset(
@@ -37,19 +37,18 @@ DETAIL_PRESETS: dict[str, DetailPreset] = {
         label_th="สั้นกระชับ",
         emoji="✨",
         instruction=(
-            "Write a crisp, high-impact prompt (around 50-85 words) focusing only on the essential "
-            "subject, style, composition, lighting, and atmosphere without filler words."
+            "เขียน Prompt ภาษาไทยล้วนครบทั้ง 6 หัวข้อ แต่ละหัวข้อกระชับชัดเจน 1-2 บรรทัด "
+            "เก็บเฉพาะจุดเด่นสำคัญของตัวแบบ แสง ฉากหลัง มุมกล้อง และสไตล์ภาพ (ความยาวประมาณ 120-180 คำภาษาไทย)"
         ),
     ),
     "ultra": DetailPreset(
         key="ultra",
-        label_th="ละเอียดมาก (Ultra)",
+        label_th="ละเอียดมาก",
         emoji="🔍",
         instruction=(
-            "Write an exhaustive, production-grade prompt (around 220-340 words) with meticulous "
-            "visual fidelity: micro-textures, exact fabric folds, skin/surface finish, focal length "
-            "and aperture look, primary/fill/rim light direction, depth layering (foreground, midground, "
-            "background), exact color grading, atmosphere, and any visible typography."
+            "เขียน Prompt ภาษาไทยล้วนแบบละเอียดสูงสุดครบทั้ง 6 หัวข้อ แยกหัวข้อย่อยครบทุกมิติ "
+            "เก็บรายละเอียดระดับพื้นผิว รูขุมขน เส้นผม รอยยับผ้า วัสดุ แสงสะท้อน เงาตกกระทบ "
+            "ชั้นความลึกของฉากหลัง ระยะเลนส์ ความชัดตื้น และโทนสีอย่างประณีต (ความยาวประมาณ 400-600 คำภาษาไทย)"
         ),
     ),
 }
@@ -59,58 +58,53 @@ STYLE_PRESETS: dict[str, StylePreset] = {
         key="original",
         label_th="ตรงตามต้นฉบับ",
         emoji="📷",
-        instruction="Preserve the exact visual style, artistic medium, and aesthetic of the reference image faithfully.",
+        instruction="คงสไตล์ภาพ โทนสี อารมณ์ และรูปแบบงานภาพให้ตรงกับภาพต้นฉบับมากที่สุด",
     ),
     "cinematic": StylePreset(
         key="cinematic",
-        label_th="Cinematic Film",
+        label_th="ภาพยนตร์ซีนีมาติก",
         emoji="🎬",
         instruction=(
-            "Reimagine the scene as a cinematic 35mm movie still with dramatic directional lighting, "
-            "anamorphic depth of field, subtle film grain, rich color grading, and atmospheric mood."
+            "ปรับสไตล์ให้เป็นภาพจากภาพยนตร์ฟิล์ม แสงเงามีมิติชวนหลงใหล ระยะชัดตื้นนุ่มนวล "
+            "โทนสีละมุนแบบภาพยนตร์ และมีเกรนฟิล์มบางๆ อย่างเป็นธรรมชาติ"
         ),
     ),
     "anime": StylePreset(
         key="anime",
-        label_th="อนิเมะ (Anime)",
+        label_th="อนิเมะญี่ปุ่น",
         emoji="🌸",
         instruction=(
-            "Reimagine the scene in high-budget modern Japanese anime illustration style, with crisp "
-            "clean line art, luminous cel shading, expressive lighting, and painterly Makoto Shinkai-inspired background detail."
+            "ปรับสไตล์ให้เป็นภาพวาดอนิเมะญี่ปุ่นคุณภาพสูง ลายเส้นคมสะอาด การลงแสงเงาแบบแอนิเมชันยุคใหม่ "
+            "สีสันสดใสมีมิติ และฉากหลังวาดละเอียดแบบภาพยนตร์อนิเมะ"
         ),
     ),
     "3d_render": StylePreset(
         key="3d_render",
-        label_th="3D Cute Render",
+        label_th="เรนเดอร์ 3 มิติ",
         emoji="🧸",
         instruction=(
-            "Reimagine the scene as a polished 3D stylized render (Blender Cycles / Octane Render), "
-            "with soft global illumination, tactile clay/matte and glossy materials, charming proportions, and clean studio depth."
+            "ปรับสไตล์ให้เป็นงานเรนเดอร์ 3 มิติน่ารักและประณีต แสงนุ่มรอบทิศทาง "
+            "พื้นผิววัสดุแบบด้านและเงาสมจริง สัดส่วนมีเสน่ห์ และมิติความลึกแบบสตูดิโอ"
         ),
     ),
     "watercolor": StylePreset(
         key="watercolor",
-        label_th="สีน้ำ/ภาพวาด",
+        label_th="ภาพวาดสีน้ำ",
         emoji="🎨",
         instruction=(
-            "Reimagine the scene as a delicate hand-painted watercolor and ink illustration on textured "
-            "cold-press cotton paper, with soft pigment bleeds, gentle washes, and warm artistic brushwork."
+            "ปรับสไตล์ให้เป็นภาพวาดสีน้ำและลายเส้นหมึกบนกระดาษสีน้ำเนื้อหยาบ "
+            "มีการไล่สีนุ่มนวล น้ำหนักพู่กันอ่อนช้อย และบรรยากาศอบอุ่นแบบงานศิลปะวาดมือ"
         ),
     ),
     "studio_product": StylePreset(
         key="studio_product",
-        label_th="สตูดิโอสินค้า",
+        label_th="สตูดิโอถ่ายสินค้า",
         emoji="🛍️",
         instruction=(
-            "Reimagine the scene as a high-end commercial studio product photograph, with controlled "
-            "softbox lighting, clean minimalist staging, razor-sharp focus, luxury editorial aesthetic, and crisp reflections."
+            "ปรับสไตล์ให้เป็นภาพถ่ายสินค้าในสตูดิโอระดับโฆษณา แสงไฟสตูดิโอนุ่มคมชัด "
+            "จัดองค์ประกอบมินิมอลเรียบหรู โฟกัสคมกริบ และเก็บรายละเอียดพื้นผิววัสดุชัดเจน"
         ),
     ),
-}
-
-LANGUAGE_LABELS: dict[str, str] = {
-    "en": "🇬🇧 อังกฤษ (EN)",
-    "th": "🇹🇭 ไทย (TH)",
 }
 
 
@@ -127,5 +121,4 @@ class PromptResult:
     model_used: str = ""
     detail_level: str = "detailed"
     style_key: str = "original"
-    language: str = "en"
     custom_instruction: str = ""

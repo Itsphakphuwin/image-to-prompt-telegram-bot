@@ -33,9 +33,9 @@ from bot.state import SessionStore
 logger = logging.getLogger(__name__)
 
 BOT_COMMANDS: list[BotCommand] = [
-    BotCommand("start", "เริ่มต้นใช้งาน Image-to-Prompt Bot"),
-    BotCommand("style", "เลือกสไตล์ภาพ (ต้นฉบับ / Cinematic / Anime / 3D)"),
-    BotCommand("mode", "เลือกระดับความละเอียด Prompt"),
+    BotCommand("start", "เริ่มต้นใช้งานบอทสร้างคำสั่งภาพ"),
+    BotCommand("style", "เลือกสไตล์ภาพ (ต้นฉบับ / ภาพยนตร์ / อนิเมะ / 3 มิติ)"),
+    BotCommand("mode", "เลือกระดับความละเอียดของคำสั่งภาพ"),
     BotCommand("reset", "ล้างรูปล่าสุดและรีเซ็ตค่าเริ่มต้น"),
     BotCommand("help", "ดูคู่มือการใช้งาน"),
 ]
@@ -78,7 +78,7 @@ class BotHandlers:
         session = self.sessions.get(update.effective_user.id)
         await update.message.reply_text(
             "🎨 <b>เลือกสไตล์ภาพที่ต้องการ:</b>\n"
-            "<i>(หากมีรูปล่าสุดอยู่ บอทจะสร้าง Prompt ใหม่ในสไตล์นั้นให้ทันทีครับ)</i>",
+            "<i>(หากมีรูปล่าสุดอยู่ บอทจะสร้างคำสั่งภาพใหม่ในสไตล์นั้นให้ทันทีครับ)</i>",
             parse_mode=ParseMode.HTML,
             reply_markup=build_style_keyboard(session.style_key),
         )
@@ -88,7 +88,7 @@ class BotHandlers:
             return
         session = self.sessions.get(update.effective_user.id)
         await update.message.reply_text(
-            "🪄 <b>เลือกระดับความละเอียดของ Prompt:</b>",
+            "🪄 <b>เลือกระดับความละเอียดของคำสั่งภาพ:</b>",
             parse_mode=ParseMode.HTML,
             reply_markup=build_detail_keyboard(session.detail_level),
         )
@@ -144,7 +144,7 @@ class BotHandlers:
                 action=ChatAction.TYPING,
             )
 
-        status_msg = await message.reply_text("🪄 กำลังวิเคราะห์รายละเอียดภาพและเขียน Prompt...")
+        status_msg = await message.reply_text("🪄 กำลังวิเคราะห์รายละเอียดภาพแบบละเอียด 6 หัวข้อ...")
 
         try:
             tg_file = await asyncio.wait_for(file_obj.get_file(), timeout=15.0)
@@ -176,7 +176,6 @@ class BotHandlers:
             context=context,
             session_detail=session.detail_level,
             session_style=session.style_key,
-            session_lang=session.language,
             custom_instruction=session.custom_instruction,
         )
 
@@ -196,14 +195,14 @@ class BotHandlers:
         session = self.sessions.get(user.id)
         if not session.has_image:
             await message.reply_text(
-                "📸 ส่งรูปภาพเข้ามาได้เลยครับ เดี๋ยว AI จะวิเคราะห์และเขียน Prompt แบบละเอียดให้ทันที\n"
+                "📸 ส่งรูปภาพเข้ามาได้เลยครับ เดี๋ยวระบบจะวิเคราะห์และเขียนคำสั่งภาพภาษาไทยแบบละเอียดให้ทันที\n"
                 "<i>(สามารถแนบแคปชันสั่งปรับแก้พร้อมรูปได้เลยนะครับ)</i>",
                 parse_mode=ParseMode.HTML,
             )
             return
 
         session.custom_instruction = text
-        status_msg = await message.reply_text("✏️ กำลังปรับ Prompt จากรูปล่าสุดตามคำสั่งของคุณ...")
+        status_msg = await message.reply_text("✏️ กำลังปรับรายละเอียดจากรูปล่าสุดตามคำสั่งของคุณ...")
         await self._generate_and_send(
             chat_id=message.chat_id,
             status_message=status_msg,
@@ -211,7 +210,6 @@ class BotHandlers:
             context=context,
             session_detail=session.detail_level,
             session_style=session.style_key,
-            session_lang=session.language,
             custom_instruction=session.custom_instruction,
         )
 
@@ -235,10 +233,7 @@ class BotHandlers:
         if data == "menu:main":
             await query.answer()
             await query.edit_message_reply_markup(
-                reply_markup=build_result_keyboard(
-                    detail_level=session.detail_level,
-                    language=session.language,
-                )
+                reply_markup=build_result_keyboard(detail_level=session.detail_level)
             )
             return
 
@@ -255,19 +250,15 @@ class BotHandlers:
                 await query.answer("ไม่พบโหมดนี้")
             return
 
-        # Actions that regenerate prompt from the user's stored image:
         action, _, value = data.partition(":")
         if action == "detail" and value in DETAIL_PRESETS:
             session.detail_level = value
             toast = f"กำลังปรับเป็นโหมด {DETAIL_PRESETS[value].label_th}..."
-        elif action == "lang" and value in {"en", "th"}:
-            session.language = value
-            toast = "กำลังแปล Prompt เป็นภาษาไทย..." if value == "th" else "กำลังสร้าง Prompt ภาษาอังกฤษ..."
         elif action == "style" and value in STYLE_PRESETS:
             session.style_key = value
             toast = f"กำลังปรับสไตล์เป็น {STYLE_PRESETS[value].label_th}..."
         elif action == "regen":
-            toast = "กำลังสร้าง Prompt ใหม่..."
+            toast = "กำลังสร้างคำสั่งภาพใหม่..."
         else:
             await query.answer("คำสั่งไม่ถูกต้อง")
             return
@@ -292,7 +283,6 @@ class BotHandlers:
             context=context,
             session_detail=session.detail_level,
             session_style=session.style_key,
-            session_lang=session.language,
             custom_instruction=session.custom_instruction,
         )
 
@@ -305,7 +295,6 @@ class BotHandlers:
         context: ContextTypes.DEFAULT_TYPE,
         session_detail: str,
         session_style: str,
-        session_lang: str,
         custom_instruction: str,
     ) -> None:
         session = self.sessions.get(user_id)
@@ -319,7 +308,6 @@ class BotHandlers:
                 mime_type=session.mime_type,
                 detail_level=session_detail,
                 style_key=session_style,
-                language=session_lang,
                 custom_instruction=custom_instruction,
             )
             session.last_result = result
@@ -327,26 +315,22 @@ class BotHandlers:
             logger.exception("Gemini Vision prompt generation failed: %s", exc)
             err_low = str(exc).lower()
             if isinstance(exc, (TimeoutError, asyncio.TimeoutError)) or "timeout" in err_low:
-                reason = "AI ใช้เวลาตอบนานเกินกำหนด (Timeout)"
+                reason = "ระบบใช้เวลาตอบนานเกินกำหนด"
             elif "401" in err_low or "403" in err_low or "api key" in err_low or "permission" in err_low:
                 reason = "ตรวจสอบ GEMINI_API_KEY หรือสิทธิ์การใช้งานโมเดล"
             elif "429" in err_low or "quota" in err_low or "resource_exhausted" in err_low:
-                reason = "เกินโควต้า/Rate Limit ของ Gemini API ชั่วคราว"
+                reason = "เกินโควต้าการใช้งานชั่วคราว"
             else:
                 reason = f"{type(exc).__name__}"
             await status_message.edit_text(
-                f"🥺 ขอโทษครับ ระบบ AI วิเคราะห์ภาพไม่สำเร็จ ({reason})\n"
+                f"🥺 ขอโทษครับ ระบบวิเคราะห์ภาพไม่สำเร็จ ({reason})\n"
                 "ลองส่งรูปหรือกดปุ่มใหม่อีกครั้งในอีกสักครู่นะครับ"
             )
             return
 
         messages = format_prompt_messages_html(result)
-        keyboard = build_result_keyboard(
-            detail_level=result.detail_level,
-            language=result.language,
-        )
+        keyboard = build_result_keyboard(detail_level=result.detail_level)
 
-        # Edit the status message into the first chunk; send any overflow chunks cleanly.
         if len(messages) == 1:
             await status_message.edit_text(
                 messages[0],
