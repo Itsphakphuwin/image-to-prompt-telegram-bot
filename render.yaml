@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: image-to-prompt-telegram-bot
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-4-hydrogen
+      - key: BOT_MODE
+        value: auto
+      - key: LOG_LEVEL
+        value: INFO

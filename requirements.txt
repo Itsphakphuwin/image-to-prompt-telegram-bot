@@ -1,0 +1,5 @@
+python-telegram-bot>=21.6,<23.0
+google-genai>=3.8.0
+starlette>=0.40.0
+uvicorn[standard]>=0.30.0
+python-dotenv>=1.0.1
