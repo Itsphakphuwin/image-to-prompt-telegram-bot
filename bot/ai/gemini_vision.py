@@ -23,7 +23,6 @@ from bot.models import PromptResult
 logger = logging.getLogger(__name__)
 
 _CODE_FENCE_RE = re.compile(r"^\s*```(?:json)?\s*|\s*```\s*$", re.IGNORECASE)
-_VALID_RATIOS = {"1:1", "3:4", "4:3", "9:16", "16:9", "2:3", "3:2", "4:5", "5:4"}
 DEFAULT_REQUEST_TIMEOUT_S = 25.0
 
 
@@ -82,7 +81,6 @@ def parse_prompt_response(
         if isinstance(parsed, dict):
             data = parsed
     except json.JSONDecodeError:
-        # Attempt to salvage embedded JSON object if surrounded by extra text.
         start = cleaned.find("{")
         end = cleaned.rfind("}")
         if start != -1 and end > start:
@@ -96,11 +94,7 @@ def parse_prompt_response(
     if data is None:
         return PromptResult(
             prompt=cleaned,
-            summary_th="วิเคราะห์ภาพและสร้าง Prompt ภาษาไทยเรียบร้อยแล้ว",
-            aspect_ratio="1:1",
-            style_tags=[],
-            lighting_note="",
-            camera_note="",
+            summary_th="วิเคราะห์ภาพเรียบร้อยแล้ว",
             model_used=model_used,
             detail_level=detail_level,
             style_key=style_key,
@@ -111,25 +105,11 @@ def parse_prompt_response(
     if not prompt_text:
         raise ValueError("AI JSON response did not contain a 'prompt' field.")
 
-    summary_th = str(
-        data.get("summary_th") or "วิเคราะห์ภาพและสร้าง Prompt ภาษาไทยเรียบร้อยแล้ว"
-    ).strip()
-    raw_ratio = str(data.get("aspect_ratio") or "1:1").strip()
-    aspect_ratio = raw_ratio if raw_ratio in _VALID_RATIOS else "1:1"
-
-    raw_tags = data.get("style_tags") or []
-    style_tags = [str(tag).strip() for tag in raw_tags if str(tag).strip()][:5]
-
-    lighting_note = str(data.get("lighting_note") or "").strip()
-    camera_note = str(data.get("camera_note") or "").strip()
+    summary_th = str(data.get("summary_th") or "วิเคราะห์ภาพเรียบร้อยแล้ว").strip()
 
     return PromptResult(
         prompt=prompt_text,
         summary_th=summary_th,
-        aspect_ratio=aspect_ratio,
-        style_tags=style_tags,
-        lighting_note=lighting_note,
-        camera_note=camera_note,
         model_used=model_used,
         detail_level=detail_level,
         style_key=style_key,

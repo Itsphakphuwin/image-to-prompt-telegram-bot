@@ -48,23 +48,17 @@ def test_parse_prompt_response_strips_code_fences() -> None:
     payload = {
         "prompt": "1. ลักษณะตัวแบบและการแต่งกาย\nบุคคล: ชายหนุ่มชาวเอเชีย...",
         "summary_th": "คาเฟ่สไตล์ญี่ปุ่นมินิมอลยามเย็น",
-        "aspect_ratio": "3:4",
-        "style_tags": ["ภาพสมจริง", "แสงยามเย็น", "มินิมอล"],
-        "lighting_note": "แสงแดดยามเย็นส่องผ่านหน้าต่าง",
-        "camera_note": "มุมระดับสายตา ระยะกลาง",
     }
     raw = f"```json\n{json.dumps(payload, ensure_ascii=False)}\n```"
     result = parse_prompt_response(raw, model_used="gemini-4-hydrogen")
     assert result.prompt == payload["prompt"]
-    assert result.aspect_ratio == "3:4"
-    assert result.style_tags == ["ภาพสมจริง", "แสงยามเย็น", "มินิมอล"]
+    assert result.summary_th == payload["summary_th"]
     assert result.model_used == "gemini-4-hydrogen"
 
 
 def test_parse_prompt_response_plain_text_fallback() -> None:
     result = parse_prompt_response("1. ลักษณะตัวแบบและการแต่งกาย\nตัวแบบ: แมวส้มขนฟู")
     assert "แมวส้มขนฟู" in result.prompt
-    assert result.aspect_ratio == "1:1"
 
 
 @pytest.mark.asyncio
@@ -73,10 +67,6 @@ async def test_generator_falls_back_on_429() -> None:
         {
             "prompt": "1. ลักษณะตัวแบบและการแต่งกาย\nบุคคล: ชายหนุ่มในชุดลำลอง",
             "summary_th": "ภาพพอร์ตเทรตแสงธรรมชาติ",
-            "aspect_ratio": "4:5",
-            "style_tags": ["ภาพสมจริง", "แสงธรรมชาติ"],
-            "lighting_note": "แสงหน้าต่างนุ่มนวล",
-            "camera_note": "ระยะใกล้ละลายฉากหลัง",
         },
         ensure_ascii=False,
     )
@@ -94,7 +84,6 @@ async def test_generator_falls_back_on_429() -> None:
     result = await gen.generate_prompt(b"\xff\xd8\xff\xe0fakejpeg", mime_type="image/jpeg")
 
     assert result.model_used == "gemini-3.5-flash-lite"
-    assert result.aspect_ratio == "4:5"
     assert len(fake_client.interactions.calls) == 2
     assert fake_client.interactions.calls[0]["model"] == "gemini-4-hydrogen"
     assert fake_client.interactions.calls[1]["model"] == "gemini-3.5-flash-lite"
@@ -110,10 +99,6 @@ async def test_generator_falls_back_on_timeout() -> None:
         {
             "prompt": "1. ลักษณะตัวแบบและการแต่งกาย\nวัตถุ: แก้วกาแฟเซรามิก",
             "summary_th": "ภาพตัวอย่าง",
-            "aspect_ratio": "1:1",
-            "style_tags": ["สตูดิโอ"],
-            "lighting_note": "แสงนุ่ม",
-            "camera_note": "ระดับสายตา",
         },
         ensure_ascii=False,
     )

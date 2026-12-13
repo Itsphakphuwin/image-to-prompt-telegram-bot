@@ -1,8 +1,8 @@
-"""Domain models, detail presets, and style presets (100% Thai output)."""
+"""Domain models, detail presets, and style presets (100% Thai, cute heart theme)."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
@@ -25,28 +25,19 @@ DETAIL_PRESETS: dict[str, DetailPreset] = {
     "detailed": DetailPreset(
         key="detailed",
         label_th="ละเอียดมาตรฐาน",
-        emoji="🪄",
+        emoji="💗",
         instruction=(
-            "เขียน Prompt ภาษาไทยล้วนแบบละเอียดครบทั้ง 6 หัวข้อ โดยมีหัวข้อย่อยชัดเจนในแต่ละหมวด "
+            "เขียนคำสั่งสร้างภาพภาษาไทยล้วนแบบละเอียดครบทั้ง 6 หัวข้อ โดยมีหัวข้อย่อยชัดเจนในแต่ละหมวด "
             "บรรยายรายละเอียดผิวพรรณ พื้นผิววัสดุ เสื้อผ้า ท่าทาง แสงเงา ฉากหลัง มุมกล้อง และสไตล์ภาพอย่างเป็นธรรมชาติ "
             "(ความยาวประมาณ 250-400 คำภาษาไทย)"
-        ),
-    ),
-    "concise": DetailPreset(
-        key="concise",
-        label_th="สั้นกระชับ",
-        emoji="✨",
-        instruction=(
-            "เขียน Prompt ภาษาไทยล้วนครบทั้ง 6 หัวข้อ แต่ละหัวข้อกระชับชัดเจน 1-2 บรรทัด "
-            "เก็บเฉพาะจุดเด่นสำคัญของตัวแบบ แสง ฉากหลัง มุมกล้อง และสไตล์ภาพ (ความยาวประมาณ 120-180 คำภาษาไทย)"
         ),
     ),
     "ultra": DetailPreset(
         key="ultra",
         label_th="ละเอียดมาก",
-        emoji="🔍",
+        emoji="💖",
         instruction=(
-            "เขียน Prompt ภาษาไทยล้วนแบบละเอียดสูงสุดครบทั้ง 6 หัวข้อ แยกหัวข้อย่อยครบทุกมิติ "
+            "เขียนคำสั่งสร้างภาพภาษาไทยล้วนแบบละเอียดสูงสุดครบทั้ง 6 หัวข้อ แยกหัวข้อย่อยครบทุกมิติ "
             "เก็บรายละเอียดระดับพื้นผิว รูขุมขน เส้นผม รอยยับผ้า วัสดุ แสงสะท้อน เงาตกกระทบ "
             "ชั้นความลึกของฉากหลัง ระยะเลนส์ ความชัดตื้น และโทนสีอย่างประณีต (ความยาวประมาณ 400-600 คำภาษาไทย)"
         ),
@@ -57,13 +48,13 @@ STYLE_PRESETS: dict[str, StylePreset] = {
     "original": StylePreset(
         key="original",
         label_th="ตรงตามต้นฉบับ",
-        emoji="📷",
+        emoji="🤍",
         instruction="คงสไตล์ภาพ โทนสี อารมณ์ และรูปแบบงานภาพให้ตรงกับภาพต้นฉบับมากที่สุด",
     ),
     "cinematic": StylePreset(
         key="cinematic",
         label_th="ภาพยนตร์ซีนีมาติก",
-        emoji="🎬",
+        emoji="💘",
         instruction=(
             "ปรับสไตล์ให้เป็นภาพจากภาพยนตร์ฟิล์ม แสงเงามีมิติชวนหลงใหล ระยะชัดตื้นนุ่มนวล "
             "โทนสีละมุนแบบภาพยนตร์ และมีเกรนฟิล์มบางๆ อย่างเป็นธรรมชาติ"
@@ -72,7 +63,7 @@ STYLE_PRESETS: dict[str, StylePreset] = {
     "anime": StylePreset(
         key="anime",
         label_th="อนิเมะญี่ปุ่น",
-        emoji="🌸",
+        emoji="🩷",
         instruction=(
             "ปรับสไตล์ให้เป็นภาพวาดอนิเมะญี่ปุ่นคุณภาพสูง ลายเส้นคมสะอาด การลงแสงเงาแบบแอนิเมชันยุคใหม่ "
             "สีสันสดใสมีมิติ และฉากหลังวาดละเอียดแบบภาพยนตร์อนิเมะ"
@@ -81,7 +72,7 @@ STYLE_PRESETS: dict[str, StylePreset] = {
     "3d_render": StylePreset(
         key="3d_render",
         label_th="เรนเดอร์ 3 มิติ",
-        emoji="🧸",
+        emoji="💝",
         instruction=(
             "ปรับสไตล์ให้เป็นงานเรนเดอร์ 3 มิติน่ารักและประณีต แสงนุ่มรอบทิศทาง "
             "พื้นผิววัสดุแบบด้านและเงาสมจริง สัดส่วนมีเสน่ห์ และมิติความลึกแบบสตูดิโอ"
@@ -90,7 +81,7 @@ STYLE_PRESETS: dict[str, StylePreset] = {
     "watercolor": StylePreset(
         key="watercolor",
         label_th="ภาพวาดสีน้ำ",
-        emoji="🎨",
+        emoji="💕",
         instruction=(
             "ปรับสไตล์ให้เป็นภาพวาดสีน้ำและลายเส้นหมึกบนกระดาษสีน้ำเนื้อหยาบ "
             "มีการไล่สีนุ่มนวล น้ำหนักพู่กันอ่อนช้อย และบรรยากาศอบอุ่นแบบงานศิลปะวาดมือ"
@@ -99,7 +90,7 @@ STYLE_PRESETS: dict[str, StylePreset] = {
     "studio_product": StylePreset(
         key="studio_product",
         label_th="สตูดิโอถ่ายสินค้า",
-        emoji="🛍️",
+        emoji="💓",
         instruction=(
             "ปรับสไตล์ให้เป็นภาพถ่ายสินค้าในสตูดิโอระดับโฆษณา แสงไฟสตูดิโอนุ่มคมชัด "
             "จัดองค์ประกอบมินิมอลเรียบหรู โฟกัสคมกริบ และเก็บรายละเอียดพื้นผิววัสดุชัดเจน"
@@ -114,10 +105,6 @@ class PromptResult:
 
     prompt: str
     summary_th: str
-    aspect_ratio: str = "1:1"
-    style_tags: list[str] = field(default_factory=list)
-    lighting_note: str = ""
-    camera_note: str = ""
     model_used: str = ""
     detail_level: str = "detailed"
     style_key: str = "original"

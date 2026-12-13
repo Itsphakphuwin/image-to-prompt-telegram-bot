@@ -77,7 +77,7 @@ class BotHandlers:
             return
         session = self.sessions.get(update.effective_user.id)
         await update.message.reply_text(
-            "🎨 <b>เลือกสไตล์ภาพที่ต้องการ:</b>\n"
+            "🩷 <b>เลือกสไตล์ภาพที่ต้องการ:</b>\n"
             "<i>(หากมีรูปล่าสุดอยู่ บอทจะสร้างคำสั่งภาพใหม่ในสไตล์นั้นให้ทันทีครับ)</i>",
             parse_mode=ParseMode.HTML,
             reply_markup=build_style_keyboard(session.style_key),
@@ -88,7 +88,7 @@ class BotHandlers:
             return
         session = self.sessions.get(update.effective_user.id)
         await update.message.reply_text(
-            "🪄 <b>เลือกระดับความละเอียดของคำสั่งภาพ:</b>",
+            "💗 <b>เลือกระดับความละเอียดของคำสั่งภาพ:</b>",
             parse_mode=ParseMode.HTML,
             reply_markup=build_detail_keyboard(session.detail_level),
         )
@@ -98,7 +98,7 @@ class BotHandlers:
             return
         self.sessions.reset(update.effective_user.id)
         await update.message.reply_text(
-            "🫧 ล้างรูปล่าสุดและรีเซ็ตการตั้งค่าเรียบร้อยแล้วครับ ส่งรูปใหม่มาได้เลย 📸"
+            "🤍 ล้างรูปล่าสุดและรีเซ็ตการตั้งค่าเรียบร้อยแล้วครับ ส่งรูปใหม่มาได้เลย 💗"
         )
 
     async def handle_image(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -122,7 +122,7 @@ class BotHandlers:
             doc_mime = (doc.mime_type or "").lower()
             if doc_mime not in _SUPPORTED_IMAGE_MIMES:
                 await message.reply_text(
-                    "🥺 รองรับเฉพาะไฟล์ภาพ JPG, PNG, WebP นะครับ ลองส่งเป็นรูปภาพเข้ามาได้เลย"
+                    "💔 รองรับเฉพาะไฟล์ภาพ JPG, PNG, WebP นะครับ ลองส่งเป็นรูปภาพเข้ามาได้เลย"
                 )
                 return
             file_size = doc.file_size or 0
@@ -134,7 +134,7 @@ class BotHandlers:
         if file_size and file_size > self.settings.max_image_bytes:
             max_mb = self.settings.max_image_bytes // (1024 * 1024)
             await message.reply_text(
-                f"🥺 ไฟล์ภาพใหญ่เกิน {max_mb} MB ครับ รบกวนย่อขนาดหรือส่งแบบรูปภาพปกติแทนนะครับ"
+                f"💔 ไฟล์ภาพใหญ่เกิน {max_mb} MB ครับ รบกวนย่อขนาดหรือส่งแบบรูปภาพปกติแทนนะครับ"
             )
             return
 
@@ -144,7 +144,7 @@ class BotHandlers:
                 action=ChatAction.TYPING,
             )
 
-        status_msg = await message.reply_text("🪄 กำลังวิเคราะห์รายละเอียดภาพแบบละเอียด 6 หัวข้อ...")
+        status_msg = await message.reply_text("💗 กำลังวิเคราะห์รายละเอียดภาพแบบละเอียด 6 หัวข้อ...")
 
         try:
             tg_file = await asyncio.wait_for(file_obj.get_file(), timeout=15.0)
@@ -153,12 +153,12 @@ class BotHandlers:
             )
         except Exception as exc:
             logger.exception("Failed to download image from Telegram: %s", exc)
-            await status_msg.edit_text("🥺 ดาวน์โหลดรูปไม่สำเร็จ รบกวนลองส่งใหม่อีกครั้งนะครับ")
+            await status_msg.edit_text("💔 ดาวน์โหลดรูปไม่สำเร็จ รบกวนลองส่งใหม่อีกครั้งนะครับ")
             return
 
         if len(image_bytes) > self.settings.max_image_bytes:
             max_mb = self.settings.max_image_bytes // (1024 * 1024)
-            await status_msg.edit_text(f"🥺 ไฟล์ภาพใหญ่เกิน {max_mb} MB ครับ")
+            await status_msg.edit_text(f"💔 ไฟล์ภาพใหญ่เกิน {max_mb} MB ครับ")
             return
 
         caption = (message.caption or "").strip()
@@ -195,14 +195,14 @@ class BotHandlers:
         session = self.sessions.get(user.id)
         if not session.has_image:
             await message.reply_text(
-                "📸 ส่งรูปภาพเข้ามาได้เลยครับ เดี๋ยวระบบจะวิเคราะห์และเขียนคำสั่งภาพภาษาไทยแบบละเอียดให้ทันที\n"
+                "💗 ส่งรูปภาพเข้ามาได้เลยครับ เดี๋ยวระบบจะวิเคราะห์และเขียนคำสั่งภาพภาษาไทยแบบละเอียดให้ทันที\n"
                 "<i>(สามารถแนบแคปชันสั่งปรับแก้พร้อมรูปได้เลยนะครับ)</i>",
                 parse_mode=ParseMode.HTML,
             )
             return
 
         session.custom_instruction = text
-        status_msg = await message.reply_text("✏️ กำลังปรับรายละเอียดจากรูปล่าสุดตามคำสั่งของคุณ...")
+        status_msg = await message.reply_text("💕 กำลังปรับรายละเอียดจากรูปล่าสุดตามคำสั่งของคุณ...")
         await self._generate_and_send(
             chat_id=message.chat_id,
             status_message=status_msg,
@@ -267,7 +267,7 @@ class BotHandlers:
             await query.answer("บันทึกการตั้งค่าแล้ว แต่ไม่พบรูปล่าสุด", show_alert=False)
             if query.message:
                 await query.message.reply_text(
-                    "🫧 ข้อมูลรูปล่าสุดหมดอายุแล้ว (หรือยังไม่ได้ส่งรูป) รบกวนส่งรูปภาพเข้ามาใหม่อีกครั้งนะครับ 📸"
+                    "🤍 ข้อมูลรูปล่าสุดหมดอายุแล้ว (หรือยังไม่ได้ส่งรูป) รบกวนส่งรูปภาพเข้ามาใหม่อีกครั้งนะครับ 💗"
                 )
             return
 
@@ -275,7 +275,7 @@ class BotHandlers:
         if not query.message:
             return
 
-        status_msg = await query.message.reply_text(f"🪄 {toast}")
+        status_msg = await query.message.reply_text(f"💗 {toast}")
         await self._generate_and_send(
             chat_id=query.message.chat_id,
             status_message=status_msg,
@@ -299,7 +299,7 @@ class BotHandlers:
     ) -> None:
         session = self.sessions.get(user_id)
         if not session.image_bytes:
-            await status_message.edit_text("🥺 ไม่พบข้อมูลรูปภาพ กรุณาส่งรูปใหม่อีกครั้งนะครับ")
+            await status_message.edit_text("💔 ไม่พบข้อมูลรูปภาพ กรุณาส่งรูปใหม่อีกครั้งนะครับ")
             return
 
         try:
@@ -323,7 +323,7 @@ class BotHandlers:
             else:
                 reason = f"{type(exc).__name__}"
             await status_message.edit_text(
-                f"🥺 ขอโทษครับ ระบบวิเคราะห์ภาพไม่สำเร็จ ({reason})\n"
+                f"💔 ขอโทษครับ ระบบวิเคราะห์ภาพไม่สำเร็จ ({reason})\n"
                 "ลองส่งรูปหรือกดปุ่มใหม่อีกครั้งในอีกสักครู่นะครับ"
             )
             return
